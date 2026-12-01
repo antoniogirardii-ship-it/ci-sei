@@ -18,8 +18,8 @@ export const gruppi = [
 ];
 
 export const tipiUscita = [
-  { id: 'fuori', label: 'Si esce', colore: colors.peach },
-  { id: 'casa', label: 'Da me', colore: colors.blue },
-  { id: 'giro', label: 'Giretto', colore: colors.green },
-  { id: 'altro', label: 'Scrivi tu', colore: colors.sand },
+  { id: 'fuori', label: 'Si esce', colore: colors.peach, icon: 'M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8 21h8' },
+  { id: 'casa', label: 'Da me', colore: colors.blue, icon: 'M3 11l9-7 9 7M5 10v10h14V10' },
+  { id: 'giro', label: 'Giretto', colore: colors.green, icon: 'M7 20l3-8 4 3 3 5M10 12l2-5 4 2M14 4.5h.01' },
+  { id: 'altro', label: 'Scrivi tu', colore: colors.sand, icon: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' },
 ] as const;

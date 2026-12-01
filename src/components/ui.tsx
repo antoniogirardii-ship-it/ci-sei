@@ -43,10 +43,15 @@ export function BigButton({ label, onPress, variant = 'dark', style }: { label: 
   );
 }
 
-export function Chip({ label, on, onPress, style }: { label: string; on: boolean; onPress: () => void; style?: ViewStyle }) {
+export function Chip({ label, on, onPress, style, icon }: { label: string; on: boolean; onPress: () => void; style?: ViewStyle; icon?: string }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { tocco(); onPress(); }}
-      style={[s.chip, { backgroundColor: on ? colors.ink : colors.soft }, style]}>
+      style={[s.chip, { backgroundColor: on ? colors.ink : colors.soft }, icon ? { flexDirection: 'row', gap: 6 } : null, style]}>
+      {icon ? (
+        <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={on ? colors.white : colors.ink} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+          <Path d={icon} />
+        </Svg>
+      ) : null}
       <Text style={{ fontFamily: fonts.bodyBold, fontSize: 14, color: on ? colors.white : colors.ink }}>{label}</Text>
     </Pressable>
   );
