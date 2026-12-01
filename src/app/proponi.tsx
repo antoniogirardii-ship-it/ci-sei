@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
+import Rotella from '@/components/Rotella';
 import { Screen, Title, BigButton, Chip, RoundButton, ICON_CLOSE } from '@/components/ui';
 import { tipiUscita } from '@/data/crew';
 import { useStore } from '@/lib/store';
@@ -12,8 +13,6 @@ import { colors, fonts } from '@/theme';
 type Quando = 'adesso' | 'stasera' | 'domani' | 'altro';
 
 const ICON_CAL = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4';
-const ICON_MENO = 'M6 12h12';
-const ICON_PIU = 'M12 6v12M6 12h12';
 const GIORNI = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
 const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 const ORE_RAPIDE = [20 * 60, 21 * 60, 22 * 60, 23 * 60];
@@ -40,8 +39,6 @@ export default function Proponi() {
   const [giorno, setGiorno] = useState<Date>(giorni[0]);
   const [ora, setOra] = useState(21 * 60 + 30);
   const [dove, setDove] = useState('');
-
-  const cambiaOra = (delta: number) => { tocco(); setOra((o) => (o + delta + 24 * 60) % (24 * 60)); };
 
   const testoQuando = () => {
     if (quando === 'adesso') return 'Adesso';
@@ -112,15 +109,7 @@ export default function Proponi() {
       {quando !== 'adesso' && (
         <View style={s.oraBox}>
           <Text style={s.oraLabel}>A che ora?</Text>
-          <View style={s.oraRiga}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Un quarto d'ora prima" onPress={() => cambiaOra(-15)} style={s.oraBtn}>
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round"><Path d={ICON_MENO} /></Svg>
-            </Pressable>
-            <Text style={s.ora} accessibilityLiveRegion="polite">{hhmm(ora)}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Un quarto d'ora dopo" onPress={() => cambiaOra(15)} style={s.oraBtn}>
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round"><Path d={ICON_PIU} /></Svg>
-            </Pressable>
-          </View>
+          <Rotella minuti={ora} onChange={setOra} />
           <View style={s.chips}>
             {ORE_RAPIDE.map((m) => (
               <Chip key={m} label={hhmm(m)} on={ora === m} onPress={() => setOra(m)} style={s.chipOra} />
@@ -161,8 +150,5 @@ const s = StyleSheet.create({
   giornoMese: { fontFamily: fonts.bodySemi, fontSize: 13, color: colors.muted },
   oraBox: { marginTop: 14, padding: 14, borderRadius: 22, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.softer, gap: 12 },
   oraLabel: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.ink },
-  oraRiga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  oraBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center' },
-  ora: { fontFamily: fonts.display, fontSize: 44, color: colors.ink, fontVariant: ['tabular-nums'] },
   hint: { fontFamily: fonts.body, fontSize: 13, color: colors.muted, marginTop: 8, marginBottom: 24 },
 });
