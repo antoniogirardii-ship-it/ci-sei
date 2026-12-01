@@ -1,0 +1,39 @@
+name: APK Android di prova
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Installa le dipendenze
+        run: npm ci --legacy-peer-deps
+      - name: Genera il progetto Android
+        run: npx expo prebuild --platform android --clean
+      - name: Compila l'APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Prepara il file
+        run: cp android/app/build/outputs/apk/release/app-release.apk CiSei-prova.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: CiSei-prova-apk
+          path: CiSei-prova.apk
+      - name: Salva l'APK nel ramo apk
+        run: |
+          mkdir out && cp CiSei-prova.apk out/ && cd out
+          git init -q && git checkout -q -b apk
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add CiSei-prova.apk && git commit -qm "APK di prova"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" apk
