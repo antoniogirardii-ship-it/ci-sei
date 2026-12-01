@@ -34,6 +34,12 @@
           "photosPermission": "Ci sei? usa le tue foto solo per la foto profilo che scegli tu.",
           "cameraPermission": false
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#16161A"
+        }
       ]
     ],
     "scheme": "cisei",
