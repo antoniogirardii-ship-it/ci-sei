@@ -4,24 +4,30 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Screen, Title, BigButton, Chip, Faccina, RoundButton, ICON_BACK } from '@/components/ui';
 import { suonoRisposta } from '@/lib/feedback';
+import { useStore } from '@/lib/store';
+import { useGiocatori } from '@/components/gioco';
 import { colors, fonts } from '@/theme';
 
-const CATEGORIE = [
+const CATEGORIE_TUTTI = [
   { id: 'fig', label: 'Figuracce' },
   { id: 'ris', label: 'Risate' },
   { id: 'km', label: 'Km a piedi' },
 ];
-const GIOCATORI = [
-  { i: 'Tu', n: 'Tu', c: colors.orange },
-  { i: 'MA', n: 'Marco', c: colors.green },
-  { i: 'LU', n: 'Luca', c: colors.blue },
-  { i: 'DA', n: 'Davide', c: colors.sand },
+// Solo maggiorenni: si contano le proprie, mai nomi o foto di altre persone.
+const CATEGORIE_ADULTI = [
+  { id: 'pali', label: 'Pali' },
+  { id: 'giri', label: 'Giri offerti' },
 ];
+const COLORI = [colors.orange, colors.green, colors.blue, colors.sand, colors.peach, colors.pink, colors.yellow];
 
 export default function Sfide() {
+  const { profilo } = useStore();
+  const { nomi } = useGiocatori();
+  const CATEGORIE = profilo?.minorenne ? CATEGORIE_TUTTI : [...CATEGORIE_TUTTI, ...CATEGORIE_ADULTI];
+  const GIOCATORI = nomi.map((n, i) => ({ i: n.slice(0, 2).toUpperCase(), n, c: COLORI[i % COLORI.length] }));
   const [cat, setCat] = useState('fig');
-  const [punti, setPunti] = useState<Record<string, number[]>>({ fig: [0, 0, 0, 0], ris: [0, 0, 0, 0], km: [0, 0, 0, 0] });
-  const p = punti[cat];
+  const [punti, setPunti] = useState<Record<string, number[]>>({});
+  const p = punti[cat] ?? nomi.map(() => 0);
   const best = p.indexOf(Math.max(...p));
   const label = CATEGORIE.find((c) => c.id === cat)!.label.toLowerCase();
 

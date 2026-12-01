@@ -6,8 +6,11 @@ import { Screen, Title, Body, BigButton, RoundButton, ICON_CLOSE } from '@/compo
 import { facceDado } from '@/data/giochi';
 import { suonoDomanda, suonoRisposta } from '@/lib/feedback';
 import { colors, fonts } from '@/theme';
+import { useStore } from '@/lib/store';
 
 export default function Dado() {
+  const { profilo } = useStore();
+  const facce = profilo?.minorenne ? facceDado : [...facceDado, 'Aperitivo', 'Si balla'];
   const [faccia, setFaccia] = useState<string | null>(null);
   const giro = useRef(new Animated.Value(0)).current;
 
@@ -15,7 +18,7 @@ export default function Dado() {
     suonoDomanda();
     giro.setValue(0);
     Animated.timing(giro, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => {
-      setFaccia(facceDado[Math.floor(Math.random() * facceDado.length)]);
+      setFaccia(facce[Math.floor(Math.random() * facce.length)]);
       suonoRisposta();
     });
   };

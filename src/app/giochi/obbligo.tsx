@@ -1,73 +1,78 @@
-// Obbligo o verità, versione "Per tutti": giocabile con un solo telefono.
-import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Screen, Title, BigButton, Chip, RoundButton, ICON_CLOSE } from '@/components/ui';
-import { obblighi, verita } from '@/data/giochi';
-import { crew } from '@/data/crew';
-import { suonoDomanda } from '@/lib/feedback';
-import { colors, fonts } from '@/theme';
-
-const PEGNI = ['Offre le patatine', 'Sceglie la musica', 'Prenota la prossima'];
+// Obbligo o verità: a turno, con livelli e pegni. Un telefono solo.
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { BigButton, Chip, Title } from '@/components/ui';
+import { Gioco, Intro, Classifica, mescola, st, useGiocatori, useLivelli } from '@/components/gioco';
+import { OBBLIGHI, VERITA, carteDi } from '@/data/carte';
+import { suonoDomanda, suonoRisposta } from '@/lib/feedback';
+import { colors } from '@/theme';
 
 export default function Obbligo() {
-  const giocatori = useMemo(() => ['Tu', ...crew.filter((c) => c.on).map((c) => c.nome)], []);
+  const lv = useLivelli();
+  const { nomi } = useGiocatori();
+  const [fase, setFase] = useState<'intro' | 'gioco'>('intro');
   const [turno, setTurno] = useState(0);
   const [carta, setCarta] = useState<{ tipo: 'v' | 'o'; testo: string } | null>(null);
-  const [pegno, setPegno] = useState(PEGNI[0]);
+  const [mazzi, setMazzi] = useState<{ v: string[]; o: string[] }>({ v: [], o: [] });
+  const [pegni, setPegni] = useState<Record<string, number>>({});
+  const pegniPossibili = lv.livello === 'tutti' ? ['Offre le patatine', 'Sceglie la musica', 'Prenota la prossima'] : ['Paga il giro', 'Offre le patatine', 'Sceglie la musica'];
+  const [pegno, setPegno] = useState(pegniPossibili[0]);
 
+  const inizia = () => {
+    setMazzi({ v: mescola(carteDi(VERITA, lv.livello)), o: mescola(carteDi(OBBLIGHI, lv.livello)) });
+    setPegni(Object.fromEntries(nomi.map((n) => [n, 0])));
+    setPegno(pegniPossibili[0]);
+    setTurno(0); setCarta(null); setFase('gioco');
+  };
   const pesca = (tipo: 'v' | 'o') => {
-    const mazzo = tipo === 'v' ? verita : obblighi;
-    setCarta({ tipo, testo: mazzo[Math.floor(Math.random() * mazzo.length)] });
+    let m = mazzi[tipo];
+    if (!m.length) m = mescola(carteDi(tipo === 'v' ? VERITA : OBBLIGHI, lv.livello));
+    setCarta({ tipo, testo: m[0] });
+    setMazzi({ ...mazzi, [tipo]: m.slice(1) });
     suonoDomanda();
   };
-  const prossimo = () => { setCarta(null); setTurno((t) => (t + 1) % giocatori.length); };
+  const prossimo = (passato: boolean) => {
+    const chi = nomi[turno];
+    if (passato) setPegni({ ...pegni, [chi]: (pegni[chi] ?? 0) + 1 }); else suonoRisposta();
+    setCarta(null);
+    setTurno((t) => (t + 1) % nomi.length);
+  };
+
+  if (fase === 'intro') {
+    return (
+      <Intro titolo="Obbligo o verità" livelli={lv} onStart={inizia}
+        regole="A turno scegli Obbligo o Verità. Se passi, prendi un pegno: a fine partita chi ne ha di più paga." />
+    );
+  }
 
   return (
-    <Screen>
-      <View style={s.row}>
-        <RoundButton label="Esci dal gioco" icon={ICON_CLOSE} />
-        <View style={s.pill}><Text style={s.pillText}>Obbligo o verità · Per tutti</Text></View>
+    <Gioco titolo="Obbligo o verità" livello={lv.livello} scroll>
+      <Text style={{ fontFamily: 'Inter_700Bold', fontSize: 13, color: colors.muted, marginTop: 16, marginBottom: 8 }}>Chi passa, paga pegno:</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {pegniPossibili.map((p) => <Chip key={p} label={p} on={pegno === p} onPress={() => setPegno(p)} style={{ height: 40, paddingHorizontal: 12 }} />)}
       </View>
-
-      <Text style={s.label}>Chi passa, paga pegno:</Text>
-      <View style={s.chips}>
-        {PEGNI.map((p) => <Chip key={p} label={p} on={pegno === p} onPress={() => setPegno(p)} style={{ paddingHorizontal: 12, height: 40 }} />)}
-      </View>
-
-      <Title size={28} style={{ marginTop: 24 }}>Tocca a {giocatori[turno]}</Title>
-
-      <View style={[s.card, { backgroundColor: carta?.tipo === 'o' ? colors.peach : colors.blue }]}>
+      <Title size={28} style={{ marginTop: 22 }}>Tocca a {nomi[turno]}</Title>
+      <View style={[st.card, { backgroundColor: carta?.tipo === 'o' ? colors.peach : colors.blue }]}>
         {carta ? (
           <>
-            <Text style={s.kind}>{carta.tipo === 'v' ? 'VERITÀ' : 'OBBLIGO'}</Text>
-            <Text style={s.text}>{carta.testo}</Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <BigButton label="Fatto!" onPress={prossimo} style={{ flex: 1, height: 50 }} />
-              <BigButton label="Passo" variant="white" onPress={prossimo} style={{ flex: 1, height: 50 }} />
+            <Text style={st.cardKind}>{carta.tipo === 'v' ? 'VERITÀ' : 'OBBLIGO'}</Text>
+            <Text style={st.cardText}>{carta.testo}</Text>
+            <View style={st.row2}>
+              <BigButton label="Fatto!" onPress={() => prossimo(false)} style={{ flex: 1, height: 50 }} />
+              <BigButton label="Passo" variant="white" onPress={() => prossimo(true)} style={{ flex: 1, height: 50 }} />
             </View>
           </>
         ) : (
-          <Text style={s.text}>Obbligo o verità?</Text>
+          <Text style={st.cardText}>Obbligo o verità?</Text>
         )}
       </View>
-
       {!carta && (
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 'auto' }}>
+        <View style={[st.row2, { marginTop: 14 }]}>
           <BigButton label="Obbligo" variant="orange" onPress={() => pesca('o')} style={{ flex: 1, height: 64 }} />
           <BigButton label="Verità" variant="soft" onPress={() => pesca('v')} style={{ flex: 1, height: 64, backgroundColor: colors.blue }} />
         </View>
       )}
-    </Screen>
+      <Classifica punti={pegni} titolo={`Pegni (${pegno.toLowerCase()})`} />
+    </Gioco>
   );
 }
-
-const s = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pill: { height: 36, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.soft, justifyContent: 'center' },
-  pillText: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
-  label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.muted, marginTop: 18, marginBottom: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  card: { marginTop: 14, borderRadius: 30, padding: 22, gap: 18 },
-  kind: { fontFamily: fonts.bodyBold, fontSize: 13, letterSpacing: 1, color: colors.ink },
-  text: { fontFamily: fonts.display, fontSize: 27, lineHeight: 31, color: colors.ink },
-});

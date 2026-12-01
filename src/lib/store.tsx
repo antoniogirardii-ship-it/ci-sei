@@ -21,6 +21,8 @@ type Stato = {
   setGruppo: (v: string) => void;
   proposta: { cosa: string; quando: string; dove: string } | null;
   setProposta: (p: Stato['proposta']) => void;
+  giocatori: string[];
+  setGiocatori: (g: string[]) => void;
 };
 
 const Ctx = createContext<Stato | null>(null);
@@ -30,8 +32,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [on, setOn] = useState(true);
   const [gruppo, setGruppo] = useState('Crew del muretto');
   const [proposta, setProposta] = useState<Stato['proposta']>(null);
+  const [giocatori, setGiocatori] = useState<string[]>(['Tu', 'Giulia', 'Luca', 'Marco']);
   return (
-    <Ctx.Provider value={{ profilo, setProfilo, on, setOn, gruppo, setGruppo, proposta, setProposta }}>
+    <Ctx.Provider value={{ profilo, setProfilo, on, setOn, gruppo, setGruppo, proposta, setProposta, giocatori, setGiocatori }}>
       {children}
     </Ctx.Provider>
   );
