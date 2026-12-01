@@ -1,25 +1,44 @@
 {
   "expo": {
-    "name": "cisei-app",
-    "slug": "cisei-app",
-    "version": "1.0.0",
+    "name": "Ci sei?",
+    "slug": "ci-sei",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "it.cisei.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FF7A3D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "it.cisei.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-audio",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ci sei? usa le tue foto solo per la foto profilo che scegli tu.",
+          "cameraPermission": false
+        }
+      ]
+    ],
+    "scheme": "cisei",
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }

@@ -1,0 +1,52 @@
+# Costruisce "Ci sei?" su un Mac di GitHub e restituisce un IPA NON firmato,
+# da installare sul proprio iPhone con Sideloadly (che lo firma con il tuo ID Apple).
+name: IPA di prova (non firmato)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Installa le dipendenze
+        run: npm ci --legacy-peer-deps
+      - name: Genera il progetto iOS
+        run: npx expo prebuild --platform ios --clean
+      - name: Compila l'app
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "Progetto: $WS  Schema: $SCHEME"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Crea il file IPA
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry CiSei-prova.ipa Payload
+      - uses: actions/upload-artifact@v5
+        with:
+          name: CiSei-prova
+          path: CiSei-prova.ipa
+      # copia dell'IPA anche nel ramo "ipa" dell'archivio, per scaricarlo facilmente
+      - name: Salva l'IPA nel ramo ipa
+        run: |
+          mkdir -p /tmp/out && cp CiSei-prova.ipa /tmp/out/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ipa
+          git rm -rfq --cached . >/dev/null
+          cp /tmp/out/CiSei-prova.ipa .
+          git add -f CiSei-prova.ipa
+          git commit -qm "IPA di prova $(date -u +%Y-%m-%dT%H:%M)"
+          git push -f origin ipa
